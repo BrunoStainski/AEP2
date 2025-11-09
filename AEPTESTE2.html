@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema Saúde+ - Gerenciamento de Pacientes</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #1a73e8 0%, #0d47a1 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+        }
+
+        header {
+            background: #0d47a1;
+            color: white;
+            padding: 25px;
+            text-align: center;
+        }
+
+        .logo {
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .controls {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            background: #1a73e8;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 14px;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn:hover {
+            background: #0d47a1;
+            transform: translateY(-2px);
+        }
+
+        .btn-create { background: #28a745; }
+        .btn-create:hover { background: #218838; }
+
+        .btn-edit { background: #ffc107; color: #000; }
+        .btn-edit:hover { background: #e0a800; }
+
+        .btn-delete { background: #dc3545; }
+        .btn-delete:hover { background: #c82333; }
+
+        .btn-view { background: #17a2b8; }
+        .btn-view:hover { background: #138496; }
+
+        .search-box {
+            flex: 1;
+            min-width: 300px;
+            position: relative;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 12px 40px 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+
+        .search-box input:focus {
+            outline: none;
+            border-color: #1a73e8;
+        }
+
+        .search-icon {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #666;
+        }
+
+        .table-container {
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        thead {
+            background: #f8f9fa;
+        }
+
+        th {
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+            color: #333;
+            border-bottom: 2px solid #e0e0e0;
+            font-size: 14px;
+        }
+
+        td {
+            padding: 15px;
+            border-bottom: 1px solid #e0e0e0;
+            font-size: 14px;
+        }
+
+        tbody tr:hover {
+            background: #f8f9fa;
+        }
+
+        .status-badge {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .status-active {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-inactive {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn-sm {
+            padding: 6px 12px;
+            font-size: 12px;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+        }
+
+        .modal-content {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            width: 90%;
+            max-width: 500px;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .modal-title {
+            font-size: 1.5rem;
+            color: #0d47a1;
+            font-weight: bold;
+        }
+
+        .close {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #666;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #e0e0e0;
+            border-radius: 5px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #1a73e8;
+        }
+
+        .form-row {
+            display: flex;
+            gap: 15px;
+        }
+
+        .form-row .form-group {
+            flex: 1;
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+            margin-top: 25px;
+        }
+
+        @media (max-width: 768px) {
+            .controls {
+                flex-direction: column;
+            }
+
+            .search-box {
+                min-width: 100%;
+            }
+
+            .form-row {
+                flex-direction: column;
+                gap: 0;
+            }
+
+            .action-buttons {
+                flex-direction: column;
+            }
+
+            .btn-sm {
+                text-align: center;
+            }
+
+            table {
+                font-size: 12px;
+            }
+
+            th, td {
+                padding: 8px 4px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">SAÚDE+</div>
+            <div class="subtitle">Sistema de Gestão - Gerenciamento de Pacientes</div>
+        </header>
+
+        <div class="content">
+            <div class="controls">
+                <button class="btn btn-create" onclick="openCreateModal()">
+                    <span>+</span> Novo Paciente
+                </button>
+                <div class="search-box">
+                    <input type="text" id="searchInput" placeholder="Buscar paciente por nome, CPF ou telefone...">
+                    <span class="search-icon">🔍</span>
+                </div>
+                <button class="btn btn-view" onclick="exportData()">
+                    <span>📊</span> Exportar
+                </button>
+            </div>
+
+            <div class="table-container">
+                <table id="patientsTable">
+                    <thead>
+                        <tr>
+                            <th width="50">ID</th>
+                            <th>Nome Completo</th>
+                            <th width="80">Idade</th>
+                            <th>CPF</th>
+                            <th>Telefone</th>
+                            <th>E-mail</th>
+                            <th width="120">Última Consulta</th>
+                            <th width="100">Status</th>
+                            <th width="150">Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody id="patientsTableBody">
+                        <!-- Dados serão carregados via JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal para Criar/Editar Paciente -->
+    <div id="patientModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title" id="modalTitle">Cadastrar Novo Paciente</h2>
+                <button class="close" onclick="closeModal()">&times;</button>
+            </div>
+            <form id="patientForm">
+                <input type="hidden" id="patientId">
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="patientName">Nome Completo *</label>
+                        <input type="text" id="patientName" required>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="patientCpf">CPF *</label>
+                        <input type="text" id="patientCpf" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="patientBirthDate">Data Nasc. *</label>
+                        <input type="date" id="patientBirthDate" required>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="patientPhone">Telefone *</label>
+                        <input type="tel" id="patientPhone" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="patientEmail">E-mail</label>
+                        <input type="email" id="patientEmail">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="patientAddress">Endereço</label>
+                    <input type="text" id="patientAddress">
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="patientEmergencyContact">Contato Emergência</label>
+                        <input type="text" id="patientEmergencyContact">
+                    </div>
+                    <div class="form-group">
+                        <label for="patientStatus">Status</label>
+                        <select id="patientStatus">
+                            <option value="active">Ativo</option>
+                            <option value="inactive">Inativo</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="patientNotes">Observações</label>
+                    <textarea id="patientNotes" rows="3"></textarea>
+                </div>
+
+                <div class="form-actions">
+                    <button type="button" class="btn" onclick="closeModal()">Cancelar</button>
+                    <button type="submit" class="btn btn-create">Salvar Paciente</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Dados iniciais de exemplo
+        let patients = [
+            {
+                id: 1,
+                name: "Maria Silva",
+                cpf: "123.456.789-00",
+                birthDate: "1990-05-15",
+                age: 35,
+                phone: "(11) 99999-1234",
+                email: "maria.silva@email.com",
+                address: "Rua das Flores, 123 - Centro",
+                emergencyContact: "João Silva (11) 98888-5555",
+                lastAppointment: "15/03/2025",
+                status: "active",
+                notes: "Paciente em acompanhamento nutricional"
+            },
+            {
+                id: 2,
+                name: "João Santos",
+                cpf: "987.654.321-00",
+                birthDate: "1983-02-20",
+                age: 42,
+                phone: "(11) 98888-5678",
+                email: "joao.santos@email.com",
+                address: "Av. Principal, 456 - Jardim",
+                emergencyContact: "Ana Santos (11) 97777-4444",
+                lastAppointment: "10/03/2025",
+                status: "active",
+                notes: "Plano alimentar específico para diabetes"
+            },
+            {
+                id: 3,
+                name: "Ana Oliveira",
+                cpf: "456.789.123-00",
+                birthDate: "1997-08-10",
+                age: 28,
+                phone: "(11) 97777-9012",
+                email: "ana.oliveira@email.com",
+                address: "Travessa da Paz, 789 - Vila Nova",
+                emergencyContact: "Carlos Oliveira (11) 96666-3333",
+                lastAppointment: "20/03/2025",
+                status: "inactive",
+                notes: "Alta do tratamento em 2024"
+            }
+        ];
+
+        // Inicializar a tabela
+        function loadPatientsTable() {
+            const tbody = document.getElementById('patientsTableBody');
+            tbody.innerHTML = '';
+
+            patients.forEach(patient => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${patient.id.toString().padStart(3, '0')}</td>
+                    <td>${patient.name}</td>
+                    <td>${patient.age}</td>
+                    <td>${patient.cpf}</td>
+                    <td>${patient.phone}</td>
+                    <td>${patient.email}</td>
+                    <td>${patient.lastAppointment}</td>
+                    <td><span class="status-badge status-${patient.status}">${patient.status === 'active' ? 'Ativo' : 'Inativo'}</span></td>
+                    <td>
+                        <div class="action-buttons">
+                            <button class="btn btn-view btn-sm" onclick="viewPatient(${patient.id})">👁️</button>
+                            <button class="btn btn-edit btn-sm" onclick="editPatient(${patient.id})">✏️</button>
+                            <button class="btn btn-delete btn-sm" onclick="deletePatient(${patient.id})">🗑️</button>
+                        </div>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        // Abrir modal para criar paciente
+        function openCreateModal() {
+            document.getElementById('modalTitle').textContent = 'Cadastrar Novo Paciente';
+            document.getElementById('patientForm').reset();
+            document.getElementById('patientId').value = '';
+            document.getElementById('patientModal').style.display = 'block';
+        }
+
+        // Fechar modal
+        function closeModal() {
+            document.getElementById('patientModal').style.display = 'none';
+        }
+
+        // Visualizar paciente
+        function viewPatient(id) {
+            const patient = patients.find(p => p.id === id);
+            if (patient) {
+                alert(`Visualizar Paciente:\n\nNome: ${patient.name}\nCPF: ${patient.cpf}\nIdade: ${patient.age}\nTelefone: ${patient.phone}\nE-mail: ${patient.email}\nEndereço: ${patient.address}\nÚltima Consulta: ${patient.lastAppointment}\nStatus: ${patient.status === 'active' ? 'Ativo' : 'Inativo'}\nObservações: ${patient.notes}`);
+            }
+        }
+
+        // Editar paciente
+        function editPatient(id) {
+            const patient = patients.find(p => p.id === id);
+            if (patient) {
+                document.getElementById('modalTitle').textContent = 'Editar Paciente';
+                document.getElementById('patientId').value = patient.id;
+                document.getElementById('patientName').value = patient.name;
+                document.getElementById('patientCpf').value = patient.cpf;
+                document.getElementById('patientBirthDate').value = patient.birthDate;
+                document.getElementById('patientPhone').value = patient.phone;
+                document.getElementById('patientEmail').value = patient.email;
+                document.getElementById('patientAddress').value = patient.address;
+                document.getElementById('patientEmergencyContact').value = patient.emergencyContact;
+                document.getElementById('patientStatus').value = patient.status;
+                document.getElementById('patientNotes').value = patient.notes;
+                document.getElementById('patientModal').style.display = 'block';
+            }
+        }
+
+        // Excluir paciente
+        function deletePatient(id) {
+            if (confirm('Tem certeza que deseja excluir este paciente?')) {
+                patients = patients.filter(p => p.id !== id);
+                loadPatientsTable();
+                alert('Paciente excluído com sucesso!');
+            }
+        }
+
+        // Exportar dados
+        function exportData() {
+            alert('Funcionalidade de exportação ativada!\n\nOs dados dos pacientes serão exportados para CSV.');
+        }
+
+        // Buscar pacientes
+        document.getElementById('searchInput').addEventListener('input', function(e) {
+            const searchTerm = e.target.value.toLowerCase();
+            const rows = document.querySelectorAll('#patientsTableBody tr');
+            
+            rows.forEach(row => {
+                const text = row.textContent.toLowerCase();
+                row.style.display = text.includes(searchTerm) ? '' : 'none';
+            });
+        });
+
+        // Submeter formulário
+        document.getElementById('patientForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const id = document.getElementById('patientId').value;
+            const formData = {
+                name: document.getElementById('patientName').value,
+                cpf: document.getElementById('patientCpf').value,
+                birthDate: document.getElementById('patientBirthDate').value,
+                phone: document.getElementById('patientPhone').value,
+                email: document.getElementById('patientEmail').value,
+                address: document.getElementById('patientAddress').value,
+                emergencyContact: document.getElementById('patientEmergencyContact').value,
+                status: document.getElementById('patientStatus').value,
+                notes: document.getElementById('patientNotes').value
+            };
+
+            // Calcular idade
+            const birthDate = new Date(formData.birthDate);
+            const today = new Date();
+            const age = today.getFullYear() - birthDate.getFullYear();
+
+            if (id) {
+                // Editar paciente existente
+                const index = patients.findIndex(p => p.id === parseInt(id));
+                if (index !== -1) {
+                    patients[index] = {
+                        ...patients[index],
+                        ...formData,
+                        age: age,
+                        lastAppointment: patients[index].lastAppointment
+                    };
+                }
+            } else {
+                // Criar novo paciente
+                const newPatient = {
+                    id: patients.length > 0 ? Math.max(...patients.map(p => p.id)) + 1 : 1,
+                    ...formData,
+                    age: age,
+                    lastAppointment: new Date().toLocaleDateString('pt-BR')
+                };
+                patients.push(newPatient);
+            }
+
+            loadPatientsTable();
+            closeModal();
+            alert(id ? 'Paciente atualizado com sucesso!' : 'Paciente cadastrado com sucesso!');
+        });
+
+        // Inicializar a aplicação
+        document.addEventListener('DOMContentLoaded', function() {
+            loadPatientsTable();
+            
+            // Fechar modal ao clicar fora
+            window.addEventListener('click', function(e) {
+                const modal = document.getElementById('patientModal');
+                if (e.target === modal) {
+                    closeModal();
+                }
+            });
+        });
+    </script>
+</body>
+</html>
